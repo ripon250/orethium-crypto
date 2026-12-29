@@ -1,3 +1,18 @@
+import type { KeyObject } from 'node:crypto';
+import type { Transaction } from '../records.mjs';
+
+export interface Vote { id:number; signature:string }
+export interface Candidate { prevHash:string; timestamp:number; txs:Transaction[] }
+export interface Proposal extends Candidate { hash:string; height:number; stateRoot:string; votes?:Vote[] }
+export interface Block extends Proposal { votes:Vote[] }
+export type Parent = Pick<Block, 'hash'|'height'|'timestamp'>;
+export type VerifierKey = (KeyObject & {tag?:never}) | HybridVerifier;
+export type Committee = VerifierKey[];
+export type EnvelopeKey = {asymmetricKeyType?:never; sign(bytes:Buffer):string; signAsync?(bytes:Buffer):Promise<string>};
+export type SigningKey = (KeyObject & {signAsync?:never}) | EnvelopeKey;
+export type Transition<S> = (state:S, txs:Transaction[], height:number, timestamp:number)=>S;
+type AsyncTransition<S> = (state:S, txs:Transaction[], height:number, timestamp:number)=>Promise<S>;
+
 // Only deterministic, JSON-serializable values enter the ledger or journal.
 import { HybridVerifier, FAST, isHybrid, signatureSize, parseEnvelope } from '../ledger/envelope.mjs';
 import { createHash, createPublicKey, sign, verify } from 'node:crypto';
@@ -15,7 +30,7 @@ export function quorumFor(count:number) {
 }
 export const threshold = quorumFor(ids.length);
 const hex = /^[a-f0-9]{64}$/;
-export function check(ok:unknown, message:string) {
+export function check(ok:unknown, message:string): asserts ok {
   if (!ok) throw new Error(message);
 }
 
@@ -33,11 +48,12 @@ export function canonical(value:unknown):string {
     typeof value === 'object' &&
     [Object.prototype, null].includes(Object.getPrototypeOf(value))
   ) {
+    const record = value as Record<string,unknown>;
     return (
       '{' +
       Object.keys(value)
         .sort()
-        .map((key) => JSON.stringify(key) + ':' + canonical(value[key]))
+        .map((key) => JSON.stringify(key) + ':' + canonical(record[key]))
         .join(',') +
       '}'
     );
@@ -45,19 +61,19 @@ export function canonical(value:unknown):string {
   throw new Error('Ledger value is not plain JSON');
 }
 
-const digest = (domain, value) =>
+const digest = (domain:string, value:unknown) =>
   createHash('sha3-256')
     .update('ORETHIUM/LOCAL-QUORUM/1/' + domain + '\0')
     .update(canonical(value))
     .digest('hex');
-export const stateRoot = (state) => digest('STATE', state);
-export const identity = (publicKey) =>
+export const stateRoot = (state:unknown) => digest('STATE', state);
+export const identity = (publicKey:string) =>
   createHash('sha3-256').update(Buffer.from(publicKey, 'base64')).digest('hex');
-export const voteBytes = (id, hash) => Buffer.from('ORETHIUM/LOCAL-QUORUM/1/VOTE\0' + id + '\0' + hash);
+export const voteBytes = (id:number, hash:string) => Buffer.from('ORETHIUM/LOCAL-QUORUM/1/VOTE\0' + id + '\0' + hash);
 
 // Enrollment happens once at genesis. The first block commits to the membership
 // through prevHash. Every regular block commits to the full ordered transactions.
-export function committee(keys) {
+export function committee(keys:readonly string[]):Committee {
   check(
     Array.isArray(keys) && new Set(keys).size === keys.length,
     'Expected distinct validator keys',
@@ -94,11 +110,12 @@ export function committee(keys) {
   });
 }
 
-export function validatorSignature(key, bytes) {
+export function validatorSignature(key:SigningKey, bytes:Buffer) {
   if (key.asymmetricKeyType === 'ml-dsa-65') return sign(null, bytes, key).toString('base64');
+  check('sign' in key, 'Unknown validator signing key');
   return key.sign(bytes);
 }
-export function verifyValidator(key, message, encoded) {
+export function verifyValidator(key:VerifierKey, message:Buffer, encoded:unknown) {
   if (typeof encoded !== 'string' || encoded.length > 4 * Math.ceil(signatureSize(FAST) / 3)) return false;
   const bytes = Buffer.from(encoded, 'base64');
   if (bytes.toString('base64') !== encoded) return false;
@@ -110,18 +127,18 @@ export function verifyValidator(key, message, encoded) {
   return bytes.length === 3309 && verify(null, message, key, bytes);
 }
 
-export function genesisBlock(state, keys) {
+export function genesisBlock(state:{timestamp?:number}, keys:readonly string[]):Block {
   const block = {
     height: 0,
     prevHash: '0'.repeat(64),
-    timestamp: Number.isSafeInteger(state?.timestamp) ? state.timestamp : 0,
+    timestamp: Number.isSafeInteger(state?.timestamp) ? state.timestamp! : 0,
     stateRoot: stateRoot(state),
     txs: [],
   };
   return { ...block, hash: digest('GENESIS', { block, keys }), votes: [] };
 }
 
-export function buildBlock(parent, state, txs, timestamp, applyBlock) {
+export function buildBlock<S>(parent:Parent, state:S, txs:Transaction[], timestamp:number, applyBlock:Transition<S>) {
   check(Array.isArray(txs), 'Expected a transaction array');
   check(Number.isSafeInteger(timestamp) && timestamp > parent.timestamp, 'Invalid proposal timestamp');
   const height = parent.height + 1;
@@ -132,11 +149,11 @@ export function buildBlock(parent, state, txs, timestamp, applyBlock) {
   return { block: { ...body, hash: digest('BLOCK', body) }, state: after };
 }
 
-export function execute(parent, state, candidate, applyBlock) {
+export function execute<S>(parent:Parent, state:S, candidate:Proposal, applyBlock:Transition<S>) {
   const { votes, ...proposal } = candidate;
   const result = buildBlock(parent, state, proposal.txs, proposal.timestamp, applyBlock);
   // buildBlock used this exact txs array to execute and calculate the digest.
-  const fields = Object.keys(result.block);
+  const fields = Object.keys(result.block) as (keyof typeof result.block)[];
   check(
     fields.length === Object.keys(proposal).length &&
       fields.every((field) => result.block[field] === proposal[field]),
@@ -145,12 +162,12 @@ export function execute(parent, state, candidate, applyBlock) {
   return result.state;
 }
 
-export function verifyBlockBody(block){
+export function verifyBlockBody(block:Proposal){
   const {height,prevHash,timestamp,stateRoot,txs}=block;
   check(height>0 && digest('BLOCK',{height,prevHash,timestamp,stateRoot,txs})===block.hash,
     'Block body does not match its certificate');
 }
-export function verifyCertificate(keys, block) {
+export function verifyCertificate(keys:readonly VerifierKey[], block:{hash:string;height?:number;votes?:Vote[]}) {
   check(typeof block?.hash === 'string' && hex.test(block.hash), 'Malformed block hash');
   const members = committeeIds(keys.length);
   check(
@@ -174,7 +191,7 @@ export function verifyCertificate(keys, block) {
 
 /** Same commitments as buildBlock. A caller must keep the inputs isolated
  * until the transition settles. Used only by a trusted immutable transition. */
-export async function buildChecked(parent, state, txs, timestamp, transition) {
+export async function buildChecked<S>(parent:Parent, state:S, txs:Transaction[], timestamp:number, transition:AsyncTransition<S>) {
   check(Array.isArray(txs), 'Expected a transaction array');
   check(Number.isSafeInteger(timestamp) && timestamp > parent.timestamp, 'Invalid proposal timestamp');
   const height = parent.height + 1;
@@ -182,10 +199,10 @@ export async function buildChecked(parent, state, txs, timestamp, transition) {
   const body = { height, prevHash: parent.hash, timestamp, stateRoot: stateRoot(after), txs };
   return { block: { ...body, hash: digest('BLOCK', body) }, state: after };
 }
-export async function executeChecked(parent, state, candidate, transition) {
+export async function executeChecked<S>(parent:Parent, state:S, candidate:Proposal, transition:AsyncTransition<S>) {
   const { votes, ...body } = candidate;
   const result = await buildChecked(parent, state, body.txs, body.timestamp, transition);
-  const fields = Object.keys(result.block);
+  const fields = Object.keys(result.block) as (keyof typeof result.block)[];
   check(
     fields.length === Object.keys(body).length && fields.every((k) => result.block[k] === body[k]),
     'Invalid proposal or state commitment at height ' + result.block.height,

@@ -1,3 +1,4 @@
+import type * as Records from '../records.mjs';
 import { HybridVerifier, signatureSize, generateBundle, envelopeSigner } from './envelope.mjs';
 import {
   createHash,
@@ -12,7 +13,7 @@ import { promisify } from 'node:util';
 import type { KeyObject } from 'node:crypto';
 
 type Wallet = { address:string, publicKey:string, privateKey:string };
-type Action = {type:string} & Record<string,unknown>;
+type Action = Records.Action;
 type Tx = {chainId:string,from:string,nonce:number,action:Action,publicKey:string,id?:string,signature?:string};
 type SigningRequest = {wallet:Wallet,nonce:number,action:Action};
 type VerifiedKey = {key:HybridVerifier | KeyObject,address:string};
@@ -70,7 +71,7 @@ function encodeAddress(raw:string, legacy = false) {
   return address;
 }
 
-export function validAddress(value:unknown) {
+export function validAddress(value:unknown):value is `OTH${string}` {
   if (typeof value==='string' && addresses.has(value)) return true;
   if (
     typeof value !== 'string' ||
@@ -279,13 +280,13 @@ function unsigned({ address: from, publicKey }:Wallet, nonce:number, action:Acti
   return { tx, bytes };
 }
 
-export function signTx(wallet:Wallet, nonce:number, action:Action) {
+export function signTx(wallet:Wallet, nonce:number, action:Action): Records.Transaction {
   const { tx, bytes } = unsigned(wallet, nonce, action);
   const tag = keyVersion(wallet.publicKey);
   tx.signature = tag
     ? envelopeSigner(tag, wallet.publicKey, wallet.privateKey).sign(bytes)
     : sign(null, bytes, signingKey(wallet.privateKey)).toString('base64');
-  return tx;
+  return tx as Records.Transaction;
 }
 
 // Bound outstanding native jobs, preserve input order and wait for all jobs
@@ -323,7 +324,7 @@ export async function signBatch(requests:SigningRequest[]) {
     tx.signature = key.signAsync
       ? await key.signAsync(bytes)
       : (await signNative(null, bytes, key)).toString('base64');
-    return tx;
+    return tx as Records.Transaction;
   });
 }
 
