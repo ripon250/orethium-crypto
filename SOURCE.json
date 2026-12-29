@@ -1,0 +1,23 @@
+{
+  "component": "crypto",
+  "sha256": {
+    ".gitattributes": "a5aa69ef039b8b8411a1f364a2866446df5124d60b8240ac885056c13ae63638",
+    ".gitignore": "70dbb8e7b34d926a6769f6c5c20ac8e0b8577890f6bd79595d073ff5e82aa6bb",
+    "ARTWORK.md": "ca706287580658389542ffd53ca722d81338522af2e4f8eeacba026fdbe07fae",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "7dbcb70192a923277a70102dc739444ee2327becb3017402fd64e403a244b831",
+    "SECURITY.md": "7bf7cc322adb7d72de1be90733e2ff9ebd110d6ca16b2f970a023b2a44832496",
+    "THIRD-PARTY.txt": "7b73935f7feddcbcbdd44dc4055b2d8448436eeb5a98a2c6c6e9d80d5b4eb767",
+    "docs/QUANTUM-SECURITY.md": "bd8362c3d6089d505a0cf92001edf37979e021eb59fe2250cf72f5c2cb4ac9f9",
+    "ledger/ENVELOPES.md": "f4564486e69d674c23cc5fb02ce15cb8ba7931467a83a451d58a016a18dc326c",
+    "rust/envelope-check.mjs": "2e5af0a6b3b37ab5dafd92f981ff15e1fbceab54d39d787f8c2972f4e5612bf9",
+    "rust/src/mesh.rs": "18403ebc4917b40b15dd3ae9119e323c3a63d13b9dc20e6cc58b71e7f96a5447",
+    "rust/src/protected.rs": "4d5f16665b804e6fd6118ae44743d79f5be282b46cd3a4a5a424a7c3b066bf13",
+    "rust/src/shield.rs": "7361a4d6ae7c2bdf528649300a07b44123dad30ecdecb4fa7e8c69bf023ae3b0",
+    "rust/src/transfer.rs": "5914d6612a24d741d8f60bb36742c2e8c6ac17fdad3ba15dbe2b23c625b8968a",
+    "rust/src/vault.rs": "6e4ed6d6b24eb421bb68fa893e682c20b135427c09c614f02138b7b9d27b3ea5",
+    "rust/src/verify.rs": "463096149b8e3c58fbe25a820c51b7da92e4a855ac8a7fb776a2b6022d293785",
+    "rust/src/wallet.rs": "d1f6e272d582be5b31ffd6296c65a91f4c8f0ffe3f1af370b6b544f42e03fbb6"
+  },
+  "tree": "250e1528e5f7be91443e487e95d0318d866f2df7"
+}
