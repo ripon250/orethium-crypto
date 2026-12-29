@@ -10,7 +10,7 @@ import {
 } from '../ledger/index.mjs';
 
 if (!process.argv[2]) throw Error('Pass the compiled wallet_verify example executable');
-const check = txs => JSON.parse(execFileSync(resolve(process.argv[2]),[],{
+const check = (txs) => JSON.parse(execFileSync(resolve(process.argv[2]),[],{
   input:JSON.stringify(txs), windowsHide:true, encoding:'utf8', timeout:30_000,
 }));
 const ml = generateKeyPairSync('ml-dsa-65');

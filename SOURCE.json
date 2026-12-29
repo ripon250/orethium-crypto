@@ -1,7 +1,7 @@
 {
   "component": "crypto",
   "sha256": {
-    ".gitattributes": "6f4c397efd859c1775c5cda23ba0ac743afdcc3a4bb5624397661fcc8ac80825",
+    ".gitattributes": "9c1b86fd3e159208d5c4f1ada2ec67946e4a56acd4efbde6ce9ccbb5c78e780e",
     ".gitignore": "70dbb8e7b34d926a6769f6c5c20ac8e0b8577890f6bd79595d073ff5e82aa6bb",
     "ARTWORK.md": "ca706287580658389542ffd53ca722d81338522af2e4f8eeacba026fdbe07fae",
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -11,9 +11,11 @@
     "backend/ledger/envelope.mts": "10d647b8a035bcbf4639f9b6cf4f9dbc0949923b24ab729ecf16ac576897c5cf",
     "backend/ledger/signatures.mts": "7bcf15bf1d056d11309d4fe3059c5dbcd6533817c396f19c8fd19000257c1217",
     "backend/network/protocol.mts": "efdc9f8aceb332f78afd595f0ab7e0addb2049a7672f9066b3347765c68e0c7e",
+    "docs/ADMISSION-22.md": "46822aae4b75cd38151075b1923af72627b3bb03d25d538fb441456972dc4520",
     "docs/QUANTUM-SECURITY.md": "bd8362c3d6089d505a0cf92001edf37979e021eb59fe2250cf72f5c2cb4ac9f9",
     "ledger/ENVELOPES.md": "f4564486e69d674c23cc5fb02ce15cb8ba7931467a83a451d58a016a18dc326c",
-    "rust/envelope-check.mjs": "b430d557d736d23f506a0517db9aa8843b500d5c2f9de2663a7df2ca89342fb2",
+    "rust/envelope-check.mjs": "3c8b0f4bb6a151fed9e731c344cb10cc5a992c5f936df40d1f915aa26584843e",
+    "rust/src/admission.rs": "9ea20caeb43d4db1104a333212bf848f6945ef7ebe6dac0e2034c8474b8408d0",
     "rust/src/mesh.rs": "18403ebc4917b40b15dd3ae9119e323c3a63d13b9dc20e6cc58b71e7f96a5447",
     "rust/src/protected.rs": "4d5f16665b804e6fd6118ae44743d79f5be282b46cd3a4a5a424a7c3b066bf13",
     "rust/src/shield.rs": "98d4b30d22dbc594603ff7d10cc8c2d03d67a536d295645176efa444587d0488",
@@ -21,7 +23,7 @@
     "rust/src/vault.rs": "e7e0b059931b280b72c644ea8f25cd170e0ad63fb1a466d0374353a70915e585",
     "rust/src/verify.rs": "2d88a9aa32c27e6b1fef4a4eb5d1604bc493fbe9e190809fc8175058d24d5c5d",
     "rust/src/wallet.rs": "09b867b67eed0347c86cd56c110510f6c4ed8118416832e4a414813c5dae71cc",
-    "tooling/rust/envelope-check.mts": "dd5d2439c1b4a57255311d997120c6b792eaaaffe12f3a18efa46aab269d057a"
+    "tooling/rust/envelope-check.mts": "769ea3e98131fa4b508f61e87e14efbab98d394c432795ed47a264cc4321ed67"
   },
-  "tree": "8f627c8b680141071b2ab3970eb6ea2f8a42b04a"
+  "tree": "c2cd1215279812bed2f3470d0d4d568fec947cc9"
 }

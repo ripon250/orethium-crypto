@@ -10,7 +10,7 @@ import {
 } from '../ledger/index.mjs';
 
 if (!process.argv[2]) throw Error('Pass the compiled wallet_verify example executable');
-const check = txs => JSON.parse(execFileSync(resolve(process.argv[2]),[],{
+const check = (txs:unknown[]) => JSON.parse(execFileSync(resolve(process.argv[2]),[],{
   input:JSON.stringify(txs), windowsHide:true, encoding:'utf8', timeout:30_000,
 }));
 const ml = generateKeyPairSync('ml-dsa-65');
@@ -20,7 +20,7 @@ const legacy = generateWallet();
 const action = {type:'transfer',to:generateWallet().address,amount:1234567,
   network:randomBytes(32).toString('hex'),memo:'Local compatibility check'};
 const cases = [signTx(legacy,1,action)];
-const expected = [legacy.address];
+const expected: Array<string|null> = [legacy.address];
 for (const [version,keys] of /** @type {const} */ ([[1,[ml]],[2,[slh]],[3,[ml,slh]],[4,[ml,fast]]]) as const) {
   const prefix = Buffer.from([version]);
   const publicKey = Buffer.concat([prefix,...keys.map(k=>k.publicKey.export({format:'raw-public'}))]).toString('base64');
